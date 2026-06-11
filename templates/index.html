@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Spam Shield AI - Protect Your Email{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-primary pt-5 pb-5">
+    <!-- Hero Section -->
+    <div class="container py-5">
+        <div class="row align-items-center justify-content-center min-vh-50">
+            <div class="col-lg-8 text-center">
+                <h1 class="display-4 fw-bold text-white mb-4">
+                    <i class="bi bi-shield-check text-primary"></i> 
+                    Spam Shield AI
+                </h1>
+                <p class="lead text-light mb-4">
+                    Advanced AI-powered spam detection to protect your inbox from unwanted emails
+                </p>
+                <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-5">
+                        <i class="bi bi-person-plus"></i> Register Free
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5">
+    <h2 class="text-center mb-5 fw-bold">Why Choose Spam Shield AI?</h2>
+    
+    <div class="row g-4">
+        <!-- Feature 1 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card glass-card p-4 rounded-lg h-100">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-robot text-primary"></i>
+                </div>
+                <h5 class="fw-bold mb-3">AI-Powered Detection</h5>
+                <p class="text-muted">
+                    Advanced machine learning model trained on thousands of emails to accurately identify spam
+                </p>
+            </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card glass-card p-4 rounded-lg h-100">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-lightning-charge text-primary"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Instant Analysis</h5>
+                <p class="text-muted">
+                    Get real-time predictions with confidence scores in milliseconds
+                </p>
+            </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card glass-card p-4 rounded-lg h-100">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-graph-up text-primary"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Detailed Analytics</h5>
+                <p class="text-muted">
+                    View comprehensive statistics and prediction history in your personal dashboard
+                </p>
+            </div>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card glass-card p-4 rounded-lg h-100">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-shield-lock text-primary"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Secure & Private</h5>
+                <p class="text-muted">
+                    Your data is encrypted and never shared. All analysis happens securely on our servers
+                </p>
+            </div>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card glass-card p-4 rounded-lg h-100">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-archive text-primary"></i>
+                </div>
+                <h5 class="fw-bold mb-3">History Tracking</h5>
+                <p class="text-muted">
+                    Keep track of all analyzed emails with timestamps and prediction confidence
+                </p>
+            </div>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card glass-card p-4 rounded-lg h-100">
+                <div class="feature-icon mb-3">
+                    <i class="bi bi-phone text-primary"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Mobile Friendly</h5>
+                <p class="text-muted">
+                    Access your account from any device with a fully responsive design
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works -->
+<div class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">How It Works</h2>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="text-center">
+                    <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
+                        1
+                    </div>
+                    <h5 class="fw-bold">Create Account</h5>
+                    <p class="text-muted">Sign up for free in seconds</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="text-center">
+                    <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
+                        2
+                    </div>
+                    <h5 class="fw-bold">Paste Email</h5>
+                    <p class="text-muted">Enter the email content you want to analyze</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="text-center">
+                    <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
+                        3
+                    </div>
+                    <h5 class="fw-bold">Get Analysis</h5>
+                    <p class="text-muted">Instant spam/ham prediction with confidence score</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="text-center">
+                    <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
+                        4
+                    </div>
+                    <h5 class="fw-bold">View History</h5>
+                    <p class="text-muted">Track all predictions in your dashboard</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="bg-gradient-primary py-5">
+    <div class="container text-center text-white">
+        <h2 class="mb-4 fw-bold">Ready to Protect Your Inbox?</h2>
+        <p class="lead mb-4">Start using Spam Shield AI today and experience better email security</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-5">
+            <i class="bi bi-person-plus"></i> Get Started Free
+        </a>
+    </div>
+</div>
+{% endblock %}

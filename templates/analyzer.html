@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Email Analyzer - Spam Shield AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold">
+                <i class="bi bi-envelope"></i> Email Analyzer
+            </h1>
+            <p class="text-muted">Analyze any email to detect if it's spam or safe</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Input Section -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 rounded-lg">
+                <h5 class="fw-bold mb-4">Paste Email Content</h5>
+
+                <form id="analyzerForm">
+                    <div class="mb-3">
+                        <label for="emailText" class="form-label fw-bold">Email Text</label>
+                        <textarea 
+                            class="form-control form-control-lg" 
+                            id="emailText" 
+                            name="email_text" 
+                            rows="10" 
+                            placeholder="Paste your email content here... Include subject, body, or any text you want to analyze."
+                            style="min-height: 300px; font-family: 'Courier New', monospace; font-size: 13px;"
+                        ></textarea>
+                        <small class="text-muted">Max 50,000 characters</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold" id="analyzeBtn">
+                        <i class="bi bi-play-fill"></i> Analyze Email
+                    </button>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i> <strong>Tip:</strong> 
+                    Paste the full email content including subject line for more accurate results.
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 rounded-lg" id="resultContainer" style="display: none;">
+                <h5 class="fw-bold mb-4">Analysis Result</h5>
+
+                <!-- Loading State -->
+                <div id="loadingState" style="display: none; text-align: center; padding: 40px 0;">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted fw-bold">Analyzing email... <span id="loadingDots"></span></p>
+                </div>
+
+                <!-- Result State -->
+                <div id="resultState" style="display: none;">
+                    <!-- Prediction Badge -->
+                    <div class="mb-4 text-center" id="predictionBadge"></div>
+
+                    <!-- Confidence Progress -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Confidence Score</label>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="confidenceBar" role="progressbar" style="width: 0%;">
+                                <span id="confidenceText">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Probability Breakdown -->
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h6 class="text-muted mb-2">Spam Probability</h6>
+                                <h4 id="spamProb" class="text-danger fw-bold">0%</h4>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h6 class="text-muted mb-2">Safe Probability</h6>
+                                <h4 id="hamProb" class="text-success fw-bold">0%</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Details -->
+                    <div class="alert" id="resultAlert" role="alert"></div>
+
+                    <hr class="my-4">
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('emailText').focus()">
+                            <i class="bi bi-pencil"></i> Analyze Another Email
+                        </button>
+                        <a href="{{ url_for('main.history') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-clock-history"></i> View History
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorState" style="display: none;">
+                    <div class="alert alert-danger mb-0" id="errorMessage" role="alert"></div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="glass-card p-4 rounded-lg text-center" id="emptyState">
+                <i class="bi bi-inbox" style="font-size: 4rem; color: #6c757d;"></i>
+                <p class="text-muted mt-3">Paste an email and click "Analyze Email" to see results here</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const analyzerForm = document.getElementById('analyzerForm');
+    const emailText = document.getElementById('emailText');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const resultContainer = document.getElementById('resultContainer');
+    const emptyState = document.getElementById('emptyState');
+    const loadingState = document.getElementById('loadingState');
+    const resultState = document.getElementById('resultState');
+    const errorState = document.getElementById('errorState');
+
+    let analysisCount = 0;
+
+    analyzerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = emailText.value.trim();
+
+        if (!text) {
+            showError('Please paste an email to analyze');
+            return;
+        }
+
+        if (text.length > 50000) {
+            showError('Email text is too long (max 50,000 characters)');
+            return;
+        }
+
+        analyzeEmail(text);
+    });
+
+    async function analyzeEmail(text) {
+        // Show loading
+        emptyState.style.display = 'none';
+        resultContainer.style.display = 'block';
+        loadingState.style.display = 'block';
+        resultState.style.display = 'none';
+        errorState.style.display = 'none';
+        analyzeBtn.disabled = true;
+
+        // Animate dots
+        let dotCount = 0;
+        const dotInterval = setInterval(() => {
+            dotCount = (dotCount + 1) % 4;
+            document.getElementById('loadingDots').textContent = '.'.repeat(dotCount);
+        }, 500);
+
+        try {
+            const response = await fetch('{{ url_for("analyzer.analyze_email") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email_text: text })
+            });
+
+            clearInterval(dotInterval);
+
+            if (!response.ok) {
+                const error = await response.json();
+                showError(error.message || 'An error occurred during analysis');
+                return;
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                showError(data.message || 'Analysis failed');
+                return;
+            }
+
+            showResult(data);
+            analysisCount++;
+
+        } catch (error) {
+            clearInterval(dotInterval);
+            showError('Network error: ' + error.message);
+        } finally {
+            analyzeBtn.disabled = false;
+            loadingState.style.display = 'none';
+        }
+    }
+
+    function showResult(data) {
+        resultState.style.display = 'block';
+
+        const prediction = data.prediction;
+        const confidence = data.confidence;
+        const spamProb = data.probability_spam;
+        const hamProb = data.probability_ham;
+
+        // Update badge
+        const badgeHtml = prediction === 'spam' 
+            ? `<span class="badge bg-danger" style="font-size: 16px; padding: 12px 24px;">
+                   <i class="bi bi-exclamation-triangle"></i> SPAM DETECTED
+               </span>`
+            : `<span class="badge bg-success" style="font-size: 16px; padding: 12px 24px;">
+                   <i class="bi bi-check-circle"></i> SAFE EMAIL
+               </span>`;
+        document.getElementById('predictionBadge').innerHTML = badgeHtml;
+
+        // Update confidence bar
+        const confidenceBar = document.getElementById('confidenceBar');
+        confidenceBar.style.width = confidence + '%';
+        confidenceBar.className = 'progress-bar progress-bar-striped progress-bar-animated ' +
+            (prediction === 'spam' ? 'bg-danger' : 'bg-success');
+        document.getElementById('confidenceText').textContent = confidence + '%';
+
+        // Update probabilities
+        document.getElementById('spamProb').textContent = spamProb + '%';
+        document.getElementById('hamProb').textContent = hamProb + '%';
+
+        // Update alert
+        const resultAlert = document.getElementById('resultAlert');
+        if (prediction === 'spam') {
+            resultAlert.className = 'alert alert-danger';
+            resultAlert.innerHTML = `
+                <i class="bi bi-exclamation-triangle"></i> <strong>This email is likely SPAM!</strong>
+                <br>
+                <small>Confidence: ${confidence}% - Be cautious with this email.</small>
+            `;
+        } else {
+            resultAlert.className = 'alert alert-success';
+            resultAlert.innerHTML = `
+                <i class="bi bi-check-circle"></i> <strong>This email appears to be safe.</strong>
+                <br>
+                <small>Confidence: ${confidence}% - This email is likely legitimate.</small>
+            `;
+        }
+    }
+
+    function showError(message) {
+        emptyState.style.display = 'none';
+        resultContainer.style.display = 'block';
+        loadingState.style.display = 'none';
+        resultState.style.display = 'none';
+        errorState.style.display = 'block';
+
+        document.getElementById('errorMessage').textContent = message;
+    }
+
+    // Clear result when user starts typing
+    emailText.addEventListener('input', () => {
+        if (!emailText.value.trim()) {
+            resultContainer.style.display = 'none';
+            emptyState.style.display = 'block';
+        }
+    });
+</script>
+{% endblock %}
